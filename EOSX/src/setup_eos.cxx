@@ -116,7 +116,7 @@ extern "C" void EOSX_Setup_EOSID(CCTK_ARGUMENTS) {
         sizeof *global_eos_1p_poly);
     assert(global_eos_1p_poly);
     new (global_eos_1p_poly) eos_1p_polytropic;
-    global_eos_1p_poly->init(poly_gamma, poly_k, rho_max);
+    global_eos_1p_poly->init(poly_gamma, poly_k, rho_max, particle_mass);
     break;
   }
   case eos_1param::PWPolytropic: {
@@ -131,7 +131,7 @@ extern "C" void EOSX_Setup_EOSID(CCTK_ARGUMENTS) {
     EOSX::validate_pwpoly_params(pwpoly_nsegm, pwpoly_segm_bound,
                                  pwpoly_segm_gamma);
     global_eos_1p_pwpoly->init(pwpoly_rho_p0, pwpoly_nsegm, pwpoly_segm_bound,
-                               pwpoly_segm_gamma, rho_max);
+                               pwpoly_segm_gamma, rho_max, particle_mass);
     break;
   }
   default:

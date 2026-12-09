@@ -156,9 +156,12 @@ make_atmo(const EOSIDType *eos_1p, const EOSType *eos_3p,
       // Therefore Hybrid EOS requires an Ideal Gas Closure for temperature.
       // Eps should not be clamped to a minimum value as this upsets the atmosphere grading. 
       const CCTK_REAL gm1 = eos_1p->gm1_from_rho(rho_atm);
-      eps_atm = eos_1p->sed_from_gm1(gm1);
+      //eps_atm = eos_1p->sed_from_gm1(gm1);
       temp_atm = eos_1p->temp_from_gm1(gm1);
       const CCTK_REAL press_atm = eos_1p->p_from_gm1(gm1);
+      // This line will return the cold eps for a hybrid EOS, but should still correctly 
+      // handle the Ideal Gas case when the cold ID and thermal gammas don't match
+      eps_atm = eos_3p->eps_from_rho_press_ye(rho_atm, press_atm, Ye_atm);
       // PLEASE CHECK:
       // Temperature for Cold atmosphere is artifical, 
       // so I don't think we should be using it to calculate entropy

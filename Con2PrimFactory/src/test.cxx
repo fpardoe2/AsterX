@@ -536,13 +536,15 @@ void test_atmo_beq(const eos_3p_tabulated3d &eos) {
 
 void test_atmo_ideal(const eos_3p_idealgas &eos_in) {
   // P_cold = 100 rho^2, eps_cold = 100 rho.
-  eos_1p_polytropic eos_1p;
-  eos_1p.init(2.0, 100.0, eos_in.rgrho.max);
+  // eos_1p_polytropic eos_1p; Move into umass loop
+  // eos_1p.init(2.0, 100.0, eos_in.rgrho.max); Move into umass loop
   const CCTK_REAL r_atmo = 10.0, atmo_tol = 0.001;
   const CCTK_REAL rho_abs_min = 1.0e-3, Ye_atmo = 0.3;
 
   // Check particle-mass conversion, also when cold/evolution gamma differ.
   for (CCTK_REAL umass : {1.0, 2.0}) {
+    eos_1p_polytropic eos_1p;
+    eos_1p.init(2.0, 100.0, eos_in.rgrho.max, umass);
     eos_3p_idealgas eos;
     auto rgeps = eos_in.rgeps;
     eos.init(eos_in.gamma, umass, rgeps, eos_in.rgrho, eos_in.rgye);
@@ -560,7 +562,9 @@ void test_atmo_ideal(const eos_3p_idealgas &eos_in) {
               CCTK_REAL eps = thermal
                   ? p_atmo * pow(f, np) / ((eos.gamma - 1.0) * rho)
                   : 100.0 * rho;
-              eps = std::clamp(eps, eos.rgeps.min, eos.rgeps.max);
+              // eps = std::clamp(eps, eos.rgeps.min, eos.rgeps.max);
+              if (thermal)  // the cold atmosphere is no longer clamped to eps_min
+                eps = std::clamp(eps, eos.rgeps.min, eos.rgeps.max);
               const CCTK_REAL temp = (eos.gamma - 1.0) * umass * eps;
 
               // Temperature and its exponent are inactive in these modes.
